@@ -7,6 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="origin-when-cross-origin">
     <title>{% block title %}HeatWatch{% endblock %} | Early Warning System</title>
+    <script>
+        (function () {
+            var saved = localStorage.getItem('heatwatch-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
 
     <!-- Google Fonts -->
     <link
@@ -51,6 +57,73 @@
             --radius-lg: 20px;
             --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             --shadow-glow: 0 0 40px var(--primary-glow);
+        }
+
+        /* ── Light Theme Overrides ── */
+        html[data-theme="light"] {
+            --bg-dark: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-card2: #f8f9fc;
+            --border: rgba(15, 23, 42, 0.1);
+            --border-hover: rgba(15, 23, 42, 0.2);
+            --text-primary: #111827;
+            --text-muted: #4b5563;
+            --text-dim: #6b7280;
+            --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        html[data-theme="light"] .navbar-hw {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+
+        html[data-theme="light"] .landing-page .card {
+            background: #ffffff !important;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
+            border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        }
+
+        html[data-theme="light"] .landing-page .text-white,
+        html[data-theme="light"] .landing-page h1,
+        html[data-theme="light"] .landing-page h2,
+        html[data-theme="light"] .landing-page h3,
+        html[data-theme="light"] .landing-page h4,
+        html[data-theme="light"] .landing-page h5,
+        html[data-theme="light"] .navbar-hw .btn {
+            color: #111827 !important;
+        }
+
+        html[data-theme="light"] .landing-page section {
+            background: transparent !important;
+        }
+
+        html[data-theme="light"] .landing-page .p-3.rounded-3 {
+            background: #f1f5f9 !important;
+            color: #334155 !important;
+        }
+
+        html[data-theme="light"] .landing-page .p-3.rounded-3 strong {
+            color: #0f172a !important;
+        }
+
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--bg-card2);
+            color: var(--text-primary);
+            border: 1px solid var(--border-hover);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--secondary);
+            transform: translateY(-1px);
         }
 
         /* ── Reset & base ── */
@@ -841,6 +914,12 @@
 
             <!-- Right auth links -->
             <ul class="nav align-items-center gap-2">
+                <li class="nav-item">
+                    <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Switch Light / Dark Theme">
+                        <i id="theme-toggle-icon" class="bi bi-sun-fill" style="color: #ffd166;"></i>
+                        <span id="theme-toggle-label">Light</span>
+                    </button>
+                </li>
                 {% if user.is_authenticated %}
                 <li class="nav-item">
                     <a href="{% url 'subscriptions' %}" class="nav-link">
@@ -919,6 +998,39 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('theme-toggle-btn');
+            var icon = document.getElementById('theme-toggle-icon');
+            var label = document.getElementById('theme-toggle-label');
+
+            function syncThemeUI(theme) {
+                if (!icon || !label) return;
+                if (theme === 'light') {
+                    icon.className = 'bi bi-moon-stars-fill';
+                    icon.style.color = '#6366f1';
+                    label.textContent = 'Dark';
+                } else {
+                    icon.className = 'bi bi-sun-fill';
+                    icon.style.color = '#ffd166';
+                    label.textContent = 'Light';
+                }
+            }
+
+            var current = document.documentElement.getAttribute('data-theme') || 'dark';
+            syncThemeUI(current);
+
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', next);
+                    localStorage.setItem('heatwatch-theme', next);
+                    syncThemeUI(next);
+                });
+            }
+        });
+    </script>
 
     {% block extra_js %}{% endblock %}
 </body>
